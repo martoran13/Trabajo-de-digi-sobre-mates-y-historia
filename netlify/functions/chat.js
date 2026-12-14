@@ -144,3 +144,4 @@ exports.handler = async function (event) {
     return responder(502, "La IA no está disponible ahora");
   }
 };
+
