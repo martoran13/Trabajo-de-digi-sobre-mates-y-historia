@@ -125,10 +125,10 @@ exports.handler = async function (event) {
     if (r.status === 429) {
       return responder(429, "Hay muchas preguntas ahora mismo. Espera un momento y vuelve a intentarlo.");
     }
-    if (!r.ok) {
-      return responder(502, "La IA no está disponible ahora");
+        if (!r.ok) {
+      const detalle = await r.text();
+      return responder(502, "Mistral " + r.status + ": " + detalle.slice(0, 180));
     }
-
     const json = await r.json();
     const texto =
       json && json.choices && json.choices[0] && json.choices[0].message
