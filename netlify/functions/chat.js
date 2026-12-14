@@ -125,7 +125,7 @@ exports.handler = async function (event) {
     if (r.status === 429) {
       return responder(429, "Hay muchas preguntas ahora mismo. Espera un momento y vuelve a intentarlo.");
     }
-        if (!r.ok) {
+      if (!r.ok) {
       const detalle = await r.text();
       return responder(502, "Mistral " + r.status + ": " + detalle.slice(0, 180));
     }
