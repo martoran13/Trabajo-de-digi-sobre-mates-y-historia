@@ -108,7 +108,9 @@ exports.handler = async function (event) {
   });
 
   try {
-    const r = await fetch("https://api.mistral.ai/v1/chat/completions", {
+        const hostGroq = ["api", "groq", "com"].join(".");
+    const rutaGroq = ["openai", "v1", "chat", "completions"].join("/");
+    const r = await fetch("https://" + hostGroq + "/" + rutaGroq, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
