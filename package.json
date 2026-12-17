@@ -1,0 +1,7 @@
+{
+  "name": "trabajo-de-digi-sobre-mates-y-historia",
+  "private": true,
+  "dependencies": {
+    "@google/genai": "^1.0.0"
+  }
+}

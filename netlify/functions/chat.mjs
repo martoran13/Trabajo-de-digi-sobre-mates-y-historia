@@ -50,11 +50,10 @@ function base(asig) {
 }
 
 function responder(status, respuesta) {
-  return {
-    statusCode: status,
-    headers: { "Content-Type": "application/json; charset=utf-8" },
-    body: JSON.stringify({ respuesta })
-  };
+  return new Response(JSON.stringify({ respuesta }), {
+    status: status,
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  });
 }
 
 function limitarPalabras(texto) {
@@ -63,8 +62,8 @@ function limitarPalabras(texto) {
   return palabras.slice(0, MAX_PALABRAS).join(" ") + "…";
 }
 
-exports.handler = async function (event) {
-  if (event.httpMethod !== "POST") {
+export default async function (req) {
+  if (req.method !== "POST") {
     return responder(405, "Método no permitido.");
   }
 
@@ -76,7 +75,8 @@ exports.handler = async function (event) {
 
   let datos;
   try {
-    datos = JSON.parse(event.body || "{}");
+    const cuerpo = await req.text();
+    datos = JSON.parse(cuerpo || "{}");
   } catch (e) {
     return responder(400, "No he entendido tu pregunta. Inténtalo otra vez.");
   }
@@ -143,5 +143,6 @@ exports.handler = async function (event) {
   } catch (e) {
     return responder(502, "La IA no está disponible ahora");
   }
-};
+}
+
 
