@@ -553,8 +553,8 @@
       <div id="panPiz"><canvas id="piz" width="500" height="420"></canvas>
         <div class="tools"><button id="pizBorrar">Borrar</button><button class="sw" data-p="#111111" style="background:#111" aria-label="Negro"></button><button class="sw" data-p="#d33a2c" style="background:#d33a2c" aria-label="Rojo"></button><button class="sw" data-p="#2a5bd7" style="background:#2a5bd7" aria-label="Azul"></button></div></div>
       <div id="panSol" class="oculto"></div>
-      <div id="panTut" class="oculto"><div class="chat" id="chatTU" style="max-height:48vh"><div class="burbuja ia">Pulsa «Explícamelo» en un ejercicio o escríbeme tu duda y te lo explico paso a paso.</div></div>
-        <textarea id="txtTU" maxlength="300" rows="2" placeholder="Escribe tu duda de mates" style="width:100%;font:inherit;padding:8px;border:3px solid var(--navy);border-radius:10px;background:var(--cream);color:var(--navy)"></textarea>
+      <div id="panTut" class="oculto"><div class="chat" id="chatTU" style="max-height:48vh"><div class="burbuja ia" id="saludoTU">Pulsa «Explícamelo» en un ejercicio o escríbeme tu duda y te lo explico paso a paso.</div></div>
+        <textarea id="txtTU" maxlength="300" rows="2" placeholder="Escribe tu duda" style="width:100%;font:inherit;padding:8px;border:3px solid var(--navy);border-radius:10px;background:var(--cream);color:var(--navy)"></textarea>
         <button class="btn-main" id="btnTU" style="margin-top:8px">Enviar</button></div>
     </aside>
   </div>
@@ -1781,6 +1781,14 @@
     });
     $("cuerpoEX").textContent = "Elige un examen.";
     $("panSol").innerHTML = "";
+    if (TU.asig !== asig.nombre) {
+      TU.asig = asig.nombre;
+      $("chatTU").innerHTML = "";
+      tutorBurbuja("ia", asig.nombre === "Matemáticas"
+        ? "Soy tu tutor de Matemáticas. Pulsa «Explícamelo» en un ejercicio o escríbeme tu duda y te lo explico paso a paso."
+        : "Soy tu tutor de Historia. Pulsa «Explícamelo» en una pregunta o escríbeme tu duda y te lo explico paso a paso.");
+    }
+    $("txtTU").placeholder = asig.nombre === "Matemáticas" ? "Escribe tu duda de mates" : "Escribe tu duda de historia";
     if (asig.nombre === "Matemáticas") {
       var bh = document.createElement("button");
       bh.textContent = "5. Ejercicios para imprimir";
@@ -1802,11 +1810,12 @@
       var r = document.createElement("div"); r.className = "res";
       b.addEventListener("click", function () { e.tipo === "num" ? compruebaNum(x, i, inp, r) : corrigeTxt(x, i, inp, r); });
       d.appendChild(q); d.appendChild(inp); d.appendChild(b);
-      if (e.tipo === "num") {
-        var eb = document.createElement("button"); eb.className = "btn-alt"; eb.textContent = "Explícamelo"; eb.style.marginLeft = "8px";
-        eb.addEventListener("click", function () { pestana("Tut"); tutorPide("Explica paso a paso cómo se resuelve: " + x.q); });
-        d.appendChild(eb);
-      }
+      var eb = document.createElement("button"); eb.className = "btn-alt"; eb.textContent = "Explícamelo"; eb.style.marginLeft = "8px";
+      eb.addEventListener("click", function () {
+        pestana("Tut");
+        tutorPide(e.tipo === "num" ? "Explica paso a paso cómo se resuelve: " + x.q : "Explícame paso a paso la respuesta a esta pregunta: " + x.q);
+      });
+      d.appendChild(eb);
       d.appendChild(r);
       c.appendChild(d);
     });
@@ -1843,7 +1852,7 @@
     var ia = document.createElement("div");
     b.addEventListener("click", function () {
       ia.textContent = "La IA está corrigiendo...";
-      pideIA("Pregunta: " + x.q + " Respuesta del alumno: " + inp.value + " Respuesta modelo: " + x.m, "corrige", "historia")
+      pideIA("Pregunta: " + x.q + " Respuesta del alumno: " + inp.value + " Respuesta modelo: " + x.m, "corrige", asigIA())
         .then(function (m) { ia.textContent = "IA: " + m; })
         .catch(function () { ia.textContent = "La IA no está disponible ahora"; });
     });
@@ -1942,7 +1951,9 @@
     h.appendChild(t); h.appendChild(g);
   }
 
-  /* ---------- Tutor de mates en el lateral ---------- */
+  /* ---------- Tutor IA en el lateral (Matemáticas o Historia, según la asignatura elegida) ---------- */
+  function asigIA() { return asig.nombre === "Matemáticas" ? "mates" : "historia"; }
+  var TU = { asig: "" };
   function tutorBurbuja(c, t) {
     var d = document.createElement("div");
     d.className = "burbuja " + c; d.textContent = t;
@@ -1954,7 +1965,7 @@
     t = t.slice(0, 300);
     tutorBurbuja("yo", t);
     var e = tutorBurbuja("ia", "Pensando...");
-    pideIA(t, "razona", "mates").then(function (m) { e.textContent = m; }).catch(function () { e.textContent = "La IA no está disponible ahora"; });
+    pideIA(t, "razona", asigIA()).then(function (m) { e.textContent = m; }).catch(function () { e.textContent = "La IA no está disponible ahora"; });
   }
   $("tabTut").addEventListener("click", function () { pestana("Tut"); });
   $("btnTU").addEventListener("click", function () { var t = $("txtTU").value.trim(); if (t) { $("txtTU").value = ""; tutorPide(t); } });
